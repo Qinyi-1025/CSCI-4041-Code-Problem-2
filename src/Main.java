@@ -41,10 +41,8 @@ public class Main {
         // If DFS reaches one of these courses again, it can skip it.
         List<String> fullyChecked = new ArrayList<>();
 
-        dfs(courses, "A");
-
-        System.out.println("Current path after DFS: " + currentPath);
-        System.out.println("Fully checked: " + fullyChecked);
+        boolean hasCycle = dfs(courses, "A", currentPath, fullyChecked);
+        System.out.println("Cycle detected: " + hasCycle);
     }
 
     //Check if the course is in the courses list
@@ -58,23 +56,33 @@ public class Main {
         return null;
     }
 
-    private static void dfs(List<Course> courses, String courseName, List<String> currentPath, List<String> fullyChecked) {
-        // Skip courses whose prerequisites have already been explored.
-        if (fullyChecked.contains(courseName)) {
-            return;
+    //Return true if there is a cycle, false otherwised1
+    private static boolean dfs(List<Course> courses, String courseName, List<String> currentPath, List<String> fullyChecked) {
+        // Reaching a course already on the current path means we found a cycle.
+        if (currentPath.contains(courseName)) {
+            return true;
         }
 
+        // Skip courses whose prerequisites have already been explored.
+        if (fullyChecked.contains(courseName)) {
+            return false;
+        }
+
+        // Add this course to the path before following its prerequisites.
         currentPath.add(courseName);
-        System.out.println("Current path: " + currentPath);
 
         Course course = findCourse(courses, courseName);
         if (course != null) {
             for (String prerequisite : course.getPrerequisites()) {
-                dfs(courses, prerequisite, currentPath, fullyChecked);
+                // If a recursive call finds a cycle, pass true back to the caller.
+                if (dfs(courses, prerequisite, currentPath, fullyChecked)) {
+                    return true;
+                }
             }
         }
 
         currentPath.remove(currentPath.size() - 1);
         fullyChecked.add(courseName);
+        return false;
     }
 }
