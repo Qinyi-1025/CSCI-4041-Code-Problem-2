@@ -38,9 +38,11 @@ public class Main {
 
         List<String> cycle = null;
 
+        //Loop through the list until a cycle is found or no more course left.
         for (int i = 0; i < courses.size() && cycle == null; i++) {
             String courseName = courses.get(i).getName();
 
+            //Only check the course when is not fully checked yet.
             if (!fullyChecked.contains(courseName)) {
                 cycle = dfs(courses, courseName, currentPath, fullyChecked);
             }
