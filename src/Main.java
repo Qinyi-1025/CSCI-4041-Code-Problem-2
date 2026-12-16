@@ -33,7 +33,18 @@ public class Main {
             System.out.println(course);
         }
 
+        // Stores the courses DFS is currently exploring, in the order it reached them.
+        // Removed when its recursive call finishes.
+        List<String> currentPath = new ArrayList<>();
+
+        // Stores courses whose prerequisites DFS has already finished exploring.
+        // If DFS reaches one of these courses again, it can skip it.
+        List<String> fullyChecked = new ArrayList<>();
+
         dfs(courses, "A");
+
+        System.out.println("Current path after DFS: " + currentPath);
+        System.out.println("Fully checked: " + fullyChecked);
     }
 
     //Check if the course is in the courses list
@@ -47,16 +58,23 @@ public class Main {
         return null;
     }
 
-    private static void dfs(List<Course> courses, String courseName) {
-        System.out.println("Visiting " + courseName);
-
-        Course course = findCourse(courses, courseName);
-        if (course == null) {
+    private static void dfs(List<Course> courses, String courseName, List<String> currentPath, List<String> fullyChecked) {
+        // Skip courses whose prerequisites have already been explored.
+        if (fullyChecked.contains(courseName)) {
             return;
         }
 
-        for (String prerequisite : course.getPrerequisites()) {
-            dfs(courses, prerequisite);
+        currentPath.add(courseName);
+        System.out.println("Current path: " + currentPath);
+
+        Course course = findCourse(courses, courseName);
+        if (course != null) {
+            for (String prerequisite : course.getPrerequisites()) {
+                dfs(courses, prerequisite, currentPath, fullyChecked);
+            }
         }
+
+        currentPath.remove(currentPath.size() - 1);
+        fullyChecked.add(courseName);
     }
 }
