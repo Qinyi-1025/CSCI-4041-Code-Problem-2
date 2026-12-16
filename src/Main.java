@@ -28,11 +28,6 @@ public class Main {
             course.addPrerequisite(prerequisite);
         }
 
-        //print all the courses out
-        for (Course course : courses) {
-            System.out.println(course);
-        }
-
         // Stores the courses DFS is currently exploring, in the order it reached them.
         // Removed when its recursive call finishes.
         List<String> currentPath = new ArrayList<>();
@@ -52,9 +47,9 @@ public class Main {
         }
 
         if (cycle != null) {
-            System.out.println("Cycle: " + String.join(" → ", cycle));
+            System.out.println("Circular prerequisite found: " + String.join(" → ", cycle));
         } else {
-            System.out.println("Cycle detected: false");
+            System.out.println("No circular prerequisites found.");
         }
     }
 
