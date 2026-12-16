@@ -41,19 +41,21 @@ public class Main {
         // If DFS reaches one of these courses again, it can skip it.
         List<String> fullyChecked = new ArrayList<>();
 
-        boolean hasCycle = false;
+        List<String> cycle = null;
 
-        // Check courses until we find a cycle or reach the end of the list.
-        for (int i = 0; i < courses.size() && !hasCycle; i++) {
+        for (int i = 0; i < courses.size() && cycle == null; i++) {
             String courseName = courses.get(i).getName();
 
-            // Run DFS only if this course hasn't been fully checked yet.
             if (!fullyChecked.contains(courseName)) {
-                hasCycle = dfs(courses, courseName, currentPath, fullyChecked);
+                cycle = dfs(courses, courseName, currentPath, fullyChecked);
             }
         }
 
-        System.out.println("Cycle detected: " + hasCycle);
+        if (cycle != null) {
+            System.out.println("Cycle: " + String.join(" → ", cycle));
+        } else {
+            System.out.println("Cycle detected: false");
+        }
     }
 
     //Check if the course is in the courses list
@@ -67,16 +69,21 @@ public class Main {
         return null;
     }
 
-    //Return true if there is a cycle, false otherwised1
-    private static boolean dfs(List<Course> courses, String courseName, List<String> currentPath, List<String> fullyChecked) {
-        // Reaching a course already on the current path means we found a cycle.
-        if (currentPath.contains(courseName)) {
-            return true;
+    //Return true if there is a cycle, false otherwised.
+    private static List<String> dfs(List<Course> courses, String courseName, List<String> currentPath, List<String> fullyChecked) {
+        int cycleStart = currentPath.indexOf(courseName);
+
+        //cycleStart will be bigger than 0 if the course is in currenPath.
+        if (cycleStart >= 0) {
+            List<String> cycle = new ArrayList<>(
+                    currentPath.subList(cycleStart, currentPath.size()));
+            cycle.add(courseName);
+            return cycle;
         }
 
         // Skip courses whose prerequisites have already been explored.
         if (fullyChecked.contains(courseName)) {
-            return false;
+            return null;
         }
 
         // Add this course to the path before following its prerequisites.
@@ -85,15 +92,15 @@ public class Main {
         Course course = findCourse(courses, courseName);
         if (course != null) {
             for (String prerequisite : course.getPrerequisites()) {
-                // If a recursive call finds a cycle, pass true back to the caller.
-                if (dfs(courses, prerequisite, currentPath, fullyChecked)) {
-                    return true;
+                List<String> cycle = dfs(courses, prerequisite, currentPath, fullyChecked);
+                if (cycle != null) {
+                    return cycle;
                 }
             }
         }
 
         currentPath.remove(currentPath.size() - 1);
         fullyChecked.add(courseName);
-        return false;
+        return null;
     }
 }

@@ -1,5 +1,4 @@
 course,prerequisite
+X,A
 A,B
-B,C
-X,Y
-Y,X
+B,A
