@@ -41,7 +41,18 @@ public class Main {
         // If DFS reaches one of these courses again, it can skip it.
         List<String> fullyChecked = new ArrayList<>();
 
-        boolean hasCycle = dfs(courses, "A", currentPath, fullyChecked);
+        boolean hasCycle = false;
+
+        // Check courses until we find a cycle or reach the end of the list.
+        for (int i = 0; i < courses.size() && !hasCycle; i++) {
+            String courseName = courses.get(i).getName();
+
+            // Run DFS only if this course hasn't been fully checked yet.
+            if (!fullyChecked.contains(courseName)) {
+                hasCycle = dfs(courses, courseName, currentPath, fullyChecked);
+            }
+        }
+
         System.out.println("Cycle detected: " + hasCycle);
     }
 
