@@ -32,6 +32,8 @@ public class Main {
         for (Course course : courses) {
             System.out.println(course);
         }
+
+        dfs(courses, "A");
     }
 
     //Check if the course is in the courses list
@@ -43,5 +45,18 @@ public class Main {
         }
 
         return null;
+    }
+
+    private static void dfs(List<Course> courses, String courseName) {
+        System.out.println("Visiting " + courseName);
+
+        Course course = findCourse(courses, courseName);
+        if (course == null) {
+            return;
+        }
+
+        for (String prerequisite : course.getPrerequisites()) {
+            dfs(courses, prerequisite);
+        }
     }
 }
